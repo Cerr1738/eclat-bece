@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "13.0.5"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       admin_audit_log: {
@@ -1840,6 +1865,10 @@ export type Database = {
         Args: { p_lifetime_ep: number }
         Returns: number
       }
+      check_teacher_email_availability: {
+        Args: { check_email: string; exclude_teacher_id?: string }
+        Returns: Json
+      }
       count_duplicate_question_clusters: {
         Args: { p_class_year: string }
         Returns: number
@@ -2006,35 +2035,6 @@ export type Database = {
           _resource_type?: string
         }
         Returns: string
-      }
-      get_student_duel_challenges: {
-        Args: { p_limit?: number }
-        Returns: {
-          challenge_name: string
-          challenger_ep: number | null
-          challenger_id: string
-          challenger_name: string
-          challenger_school: string | null
-          challenger_score: number | null
-          challenger_time_taken: number | null
-          challenger_username: string | null
-          completed_at: string | null
-          created_at: string
-          id: string
-          max_time_seconds: number
-          opponent_ep: number | null
-          opponent_id: string
-          opponent_name: string
-          opponent_school: string | null
-          opponent_score: number | null
-          opponent_time_taken: number | null
-          opponent_username: string | null
-          question_ids: string[]
-          status: string
-          subject: string
-          topic: string | null
-          winner_id: string | null
-        }[]
       }
       lookup_parent_by_code: {
         Args: { p_code: string }
@@ -2279,6 +2279,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       app_role: ["student", "parent", "school", "admin", "teacher"],
@@ -2286,4 +2289,3 @@ export const Constants = {
     },
   },
 } as const
-
