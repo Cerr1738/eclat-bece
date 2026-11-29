@@ -45,6 +45,18 @@ serve(async (req) => {
       return json({ error: "Failed to fetch auth user" }, 500);
     }
 
+    // Provider-verified emails (e.g. Google OAuth) get profiles.email_verified
+    // flipped here, server-side — the column is no longer client-writable
+    // (audit phase 1, finding 1.2). Local email/password accounts stay false
+    // until they complete the verify-email-code flow.
+    if (authUser.user.email_confirmed_at || authUser.user.app_metadata?.provider) {
+      const { error: verifyErr } = await admin
+        .from("profiles")
+        .update({ email_verified: true })
+        .eq("id", userId);
+      if (verifyErr) console.error("provision-user email_verified update failed:", verifyErr);
+    }
+
     const body = await req.json().catch(() => ({}));
     const explicitRole = typeof body.role === "string" ? body.role.trim().toLowerCase() : undefined;
     const explicitSchoolName = typeof body.school_name === "string" ? body.school_name.trim() : typeof body.schoolName === "string" ? body.schoolName.trim() : undefined;
