@@ -125,8 +125,8 @@ export function SchoolAddTeacherDialog({
         phone: phone.trim() || null,
         status,
       })
-      .select("id")
-      .single();
+        .select("id")
+        .single();
 
       if (error) throw error;
       teacherRowId = teacherRow?.id || null;
@@ -162,7 +162,9 @@ export function SchoolAddTeacherDialog({
     } catch (err: any) {
       console.error("Error adding teacher:", err);
       if (teacherRowId && createLogin) {
-        await supabase.from("school_teachers").delete().eq("id", teacherRowId).catch(() => {});
+        const { error: rollbackError } = await supabase.from("school_teachers").delete().eq("id", teacherRowId);
+        if (rollbackError) console.error("Failed to roll back teacher row after error:", rollbackError);
+
       }
       toast.error(err.message || "Failed to register faculty member");
     } finally {
@@ -224,9 +226,8 @@ export function SchoolAddTeacherDialog({
                 }}
                 onBlur={() => checkEmailAvailability(email)}
                 placeholder="teacher@school.edu"
-                className={`border-[#34415b] bg-background text-white text-xs h-9 ${
-                  emailError ? "border-destructive focus-visible:ring-destructive" : ""
-                }`}
+                className={`border-[#34415b] bg-background text-white text-xs h-9 ${emailError ? "border-destructive focus-visible:ring-destructive" : ""
+                  }`}
               />
               {emailChecking && (
                 <p className="text-[10px] text-muted-foreground animate-pulse">Checking email availability...</p>
@@ -286,9 +287,8 @@ export function SchoolAddTeacherDialog({
                     }}
                     onBlur={() => checkEmailAvailability(email)}
                     placeholder="teacher@school.edu"
-                    className={`border-[#34415b] bg-background text-white text-xs h-9 ${
-                      emailError ? "border-destructive focus-visible:ring-destructive" : ""
-                    }`}
+                    className={`border-[#34415b] bg-background text-white text-xs h-9 ${emailError ? "border-destructive focus-visible:ring-destructive" : ""
+                      }`}
                   />
                   {emailError && (
                     <p className="text-[10px] text-destructive font-medium leading-tight">{emailError}</p>
