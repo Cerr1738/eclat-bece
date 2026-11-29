@@ -20,7 +20,10 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 22 LTS minimum: jsdom 31 -> undici 8 requires Node >= 22.19
+          # (zstd support in node:zlib). Node 20 is EOL and crashes the jsdom
+          # test collection with "Cannot read properties of undefined (reading 'bind')".
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
